@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'es' },
-    // Conexión con Cloud Firestore (SDK oficial de Firebase)
+    // Aplicación de Firebase, Cloud Firestore y Cloud Messaging (SDK oficial de Firebase)
     provideFirebase(),
     // Aplicación instalable que funciona sin conexión (solo en la compilación de producción)
     provideServiceWorker('ngsw-worker.js', {

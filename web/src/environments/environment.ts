@@ -10,6 +10,11 @@ export const environment = {
     messagingSenderId: '428664606749',
     appId: '1:428664606749:web:c9cce3525bc3bf75aa36f4',
   },
+  // Firebase Cloud Messaging (Producto 4): clave pública del certificado Web Push (VAPID) que
+  // identifica a esta aplicación ante el servicio de notificaciones del navegador. Es pública:
+  // la clave privada del par la guarda Firebase.
+  vapidKey:
+    'BB_1DWq35AoDrt1-AXWdaVZBV2CUrT2IAdLDWGDYOaY5HsxvWc8-MHi546FtxdgwCEIpdD4Zvp-oEhlV4ZYVi6Q',
   // Servidor de archivos (Cloudinary, plan gratuito): nombre de la cuenta y preajuste de subida
   // sin firma. Tampoco son secretos: solo permiten subir fotos y vídeos a la carpeta del equipo.
   cloudinary: {
