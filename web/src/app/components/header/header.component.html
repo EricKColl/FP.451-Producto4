@@ -123,6 +123,23 @@
         ><span class="instalar__texto">Instalar</span>
       </button>
     }
+    @if (avisos; as aviso) {
+      <button
+        type="button"
+        class="instalar notificar"
+        [class.notificar--activadas]="notificaciones.estado() === 'activadas'"
+        [class.notificar--bloqueadas]="notificaciones.estado() === 'bloqueadas'"
+        [disabled]="notificaciones.estado() === 'activando'"
+        [attr.aria-disabled]="notificaciones.estado() === 'activadas' ? true : null"
+        [attr.aria-label]="aviso.texto"
+        [matTooltip]="aviso.ayuda"
+        matTooltipPosition="below"
+        (click)="notificaciones.activar()"
+      >
+        <i [class]="'bi ' + aviso.icono" aria-hidden="true"></i>
+        <span class="instalar__texto">{{ aviso.texto }}</span>
+      </button>
+    }
     <!-- Estado de la conexión con Cloud Firestore. role="status": el lector de pantalla anuncia los cambios -->
     <p
       class="estado"
