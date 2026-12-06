@@ -1,5 +1,48 @@
 # EQUIPO BASKET · Producto 4 · Recibiendo notificaciones push
 
-Ampliación de la aplicación web (Producto 2, Angular) y de la aplicación móvil (Producto 3, React Native) de EQUIPO BASKET para la asignatura FP.451: cuando se da de alta o se modifica un jugador en la base de datos de Cloud Firestore, las dos aplicaciones reciben una notificación push con Firebase Cloud Messaging.
+Ampliación de la aplicación web (Producto 2, Angular) y de la aplicación móvil (Producto 3, React Native) de EQUIPO BASKET para la asignatura FP.451: cuando se da de alta o se modifica un jugador en la base de datos de Cloud Firestore, las dos aplicaciones reciben una notificación push con **Firebase Cloud Messaging**.
 
-Equipo **Front Stack Attack**: Erick Coll Rodríguez, Jacobo Barrera Toba, Marc Pérez Rodríguez y Carles Miguel Millán.
+```text
+web/        Aplicación web del Producto 2 (Angular 22) + notificaciones con Firebase Messaging
+movil/      Aplicación móvil del Producto 3 (React Native + Expo) + notificaciones con react-native-firebase
+servidor/   Servicio de Node.js (firebase-admin) que escucha Firestore y envía las notificaciones
+```
+
+## Cómo funciona
+
+1. Cada aplicación pide permiso para mostrar notificaciones, obtiene su **token** de Firebase Cloud Messaging y lo guarda en la colección `dispositivos` de Firestore.
+2. El **servicio de notificaciones** (`servidor/`) escucha la colección `jugadores`. Cuando se da de alta o se modifica un jugador (desde la web, la app o la consola de Firebase), envía una notificación a todos los dispositivos registrados.
+3. El navegador y el móvil Android la muestran: en la barra del sistema si la aplicación está en segundo plano, o dentro de la aplicación si está abierta. Al tocarla se abre la ficha del jugador.
+
+## Decisiones aprobadas por el consultor
+
+| Enunciado | En este proyecto | Motivo |
+| --- | --- | --- |
+| Cloud Functions | Servicio propio en Node.js con `firebase-admin` | Cloud Functions exige el plan de pago Blaze; el servicio funciona en el plan gratuito Spark |
+| Realtime Database (`onWrite`, `onUpdate`) | Cloud Firestore (escucha de la colección `jugadores`) | Es la base de datos de los Productos 2 y 3 |
+| CodeSandbox | StackBlitz | Como en los productos anteriores |
+
+La aplicación móvil usa **react-native-firebase** (como pide el enunciado), que necesita código nativo: se compila con **EAS Build** (Expo) en un *development build* para Android, en lugar de Expo Go.
+
+## Equipo · Front Stack Attack
+
+| Persona | Integrante | Parte | Rama |
+| --- | --- | --- | --- |
+| P1 | Erick Coll Rodríguez | Coordinación, Fase 0: proyecto, Firebase, servicio base y compilación | `feature/erick-coll` |
+| P2 | Jacobo Barrera Toba | Notificaciones en la web Angular | `feature/jacobo-barrera` |
+| P3 | Marc Pérez Rodríguez | Notificaciones en la app móvil | `feature/marc-perez` |
+| P4 | Carles Miguel Millán | Envío desde el servicio al crear y al modificar un jugador | `feature/carles-miguel` |
+
+## Puesta en marcha
+
+Cada carpeta es un proyecto independiente con su `package.json` (`npm install` dentro de cada una):
+
+- **Web:** `cd web`, `npm install`, `npm start` y abrir `http://localhost:4200`.
+- **Móvil:** `cd movil`, `npm install` y `npm start` con la app de desarrollo instalada en un Android (ver `movil/README.md`).
+- **Servidor:** `cd servidor`, `npm install`, guardar la clave de la cuenta de servicio y `npm start` (ver `servidor/README.md`).
+
+## Ramas
+
+- `main`: versiones entregables (protegida; solo recibe Pull Requests desde `develop`).
+- `develop`: integración del equipo (rama por defecto).
+- `feature/<nombre>`: la rama de trabajo de cada integrante. Cada parte entra en `develop` con un Pull Request revisado.
