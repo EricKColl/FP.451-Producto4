@@ -1,0 +1,62 @@
+.creditos-lista {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.credito {
+  display: grid;
+  grid-template-columns: 44px 1.1fr 1.4fr 0.8fr 1.6fr;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio-s);
+  background: rgb(5 10 20 / 0.5);
+  font-size: 0.85rem;
+}
+.credito img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  box-shadow: 0 0 0 1px var(--eb-linea-fuerte);
+}
+.credito__jugador {
+  font-family: var(--eb-fuente-titulos);
+  font-weight: 600;
+}
+.credito__etq {
+  display: block;
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eb-texto-3);
+}
+.credito a {
+  color: var(--eb-cian);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.credito__licencia a {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid oklch(0.86 0.14 205 / 0.4);
+  border-radius: 999px;
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.72rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .credito {
+    grid-template-columns: 44px 1fr;
+    gap: 4px 12px;
+  }
+  .credito img {
+    grid-row: span 4;
+    align-self: start;
+  }
+}

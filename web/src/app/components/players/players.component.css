@@ -1,0 +1,450 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Panel de la plantilla: en escritorio ocupa el alto de la pantalla y la lista se desplaza dentro */
+.plantilla {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--eb-cabecera) - 40px);
+}
+
+.panel-cab {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.panel-cab__codigo {
+  margin: 0;
+  color: var(--eb-cian);
+  font-size: 0.72rem;
+}
+.panel-cab__titulo {
+  margin: 0;
+  font-family: var(--eb-fuente-titulos);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.panel-cab__dato {
+  margin: 0 0 0 auto;
+  color: var(--eb-texto-3);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* Filtros (Bootstrap: input-group, form-control y form-select; los campos son globales) */
+.filtros {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+/* Rejilla de Bootstrap con 12 px de separación: dos desplegables por fila o uno en móvil */
+.filtros__fila {
+  --bs-gutter-x: 12px;
+  --bs-gutter-y: 12px;
+}
+.filtros__pie {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  margin-bottom: 14px;
+}
+.recuento {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--eb-cian);
+}
+
+/* Lista de jugadores */
+.lista {
+  margin: 0 -6px;
+  padding: 2px 6px 6px;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eb-linea-fuerte) transparent;
+  perspective: 900px;
+}
+/* Cada <li class="fila"> contiene dos botones: tarjeta y papelera.
+   La tarjeta ocupa el espacio restante; la papelera tiene una columna de 44 px. */
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 6px;
+}
+
+/* Reutilizamos los colores y el borde redondeado que ya tiene la web. */
+.borrar {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio-s);
+  background: rgb(5 10 20 / 0.4);
+  color: var(--eb-texto-3);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+
+/* Al pasar el ratón o llegar con el teclado, el rojo identifica la acción de borrar. */
+.borrar:hover,
+.borrar:focus-visible {
+  border-color: var(--eb-rojo);
+  background: var(--eb-rojo-tenue);
+  color: var(--eb-rojo);
+}
+
+/* La confirmación usa los estilos globales de ventanas, con un ancho más pequeño. */
+.dialogo--confirmar {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.tarjeta {
+  --acento: var(--eb-cian);
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 12px;
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio-s);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.025), transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  /* Al volver el foco a una tarjeta (al cerrar la ficha), que no quede pegada al borde */
+  scroll-margin-block: 1rem;
+  transition:
+    transform 0.35s var(--eb-suave),
+    border-color 0.25s,
+    background 0.25s,
+    box-shadow 0.35s;
+}
+.tarjeta::before {
+  /* barra lateral de energía */
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--acento);
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    box-shadow 0.25s;
+}
+.tarjeta::after {
+  /* destello que recorre la tarjeta al pasar el ratón */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.07) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--eb-suave);
+  pointer-events: none;
+}
+.tarjeta:hover {
+  border-color: var(--eb-linea-fuerte);
+  transform: translateZ(14px) translateX(3px);
+  background: linear-gradient(90deg, rgb(120 205 255 / 0.08), transparent 70%);
+}
+.tarjeta:hover::after {
+  transform: translateX(120%);
+}
+.tarjeta:hover::before {
+  opacity: 0.6;
+}
+/* Estilo del jugador seleccionado: tinte, barra y dorsal en naranja */
+.tarjeta.seleccionada {
+  --acento: var(--eb-naranja);
+  border-color: oklch(0.74 0.19 50 / 0.55);
+  background: linear-gradient(90deg, var(--eb-naranja-tenue), rgb(255 122 26 / 0.02) 75%);
+  box-shadow:
+    0 0 0 1px oklch(0.74 0.19 50 / 0.2),
+    0 12px 30px -14px oklch(0.74 0.19 50 / 0.65);
+  transform: translateZ(22px) translateX(4px);
+}
+.tarjeta.seleccionada::before {
+  opacity: 1;
+  box-shadow: 0 0 12px var(--eb-naranja);
+}
+.tarjeta:focus-visible {
+  outline-offset: -2px;
+}
+
+.avatar {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from 210deg,
+    var(--acento),
+    transparent 40%,
+    var(--acento) 75%,
+    transparent
+  );
+  flex-shrink: 0;
+}
+.avatar img,
+.avatar__iniciales {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  background: var(--eb-fondo-2);
+}
+.avatar__iniciales {
+  display: grid;
+  place-items: center;
+  font-family: var(--eb-fuente-titulos);
+  color: var(--eb-texto-2);
+}
+.tarjeta__datos {
+  min-width: 0;
+}
+.tarjeta__nombre {
+  display: block;
+  font-family: var(--eb-fuente-titulos);
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.tarjeta__meta {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--eb-texto-3);
+}
+.tarjeta__meta b {
+  color: var(--eb-texto-2);
+  font-weight: 500;
+}
+.sin-corte {
+  white-space: nowrap;
+}
+.tarjeta__dorsal {
+  font-family: var(--eb-fuente-titulos);
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--eb-texto-3);
+  transition:
+    color 0.25s,
+    -webkit-text-stroke-color 0.25s;
+}
+.tarjeta:hover .tarjeta__dorsal {
+  -webkit-text-stroke-color: var(--eb-cian);
+}
+.tarjeta.seleccionada .tarjeta__dorsal {
+  color: var(--eb-naranja);
+  -webkit-text-stroke-color: var(--eb-naranja);
+  text-shadow: 0 0 18px oklch(0.74 0.19 50 / 0.6);
+}
+
+.sin-resultados {
+  margin: 4px 0 0;
+  padding: 18px;
+  border: 1px dashed var(--eb-linea-fuerte);
+  border-radius: var(--eb-radio-s);
+  color: var(--eb-texto-2);
+  font-size: 0.88rem;
+  text-align: center;
+}
+.sin-resultados i {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.6rem;
+  color: var(--eb-cian);
+}
+
+.creditos {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+}
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eb-texto-3);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.enlace:hover {
+  color: var(--eb-cian);
+}
+
+/* Tableta y móvil: el panel crece con la lista y la página se desplaza entera */
+@media (max-width: 991.98px) {
+  .plantilla {
+    max-height: none;
+  }
+  .lista {
+    overflow: visible;
+  }
+}
+
+/* ---------- Tiempo real: llegada, salida y cambios hechos en otro dispositivo ---------- */
+
+/* La tarjeta que llega se «materializa»; la que se borra se disuelve y deja su hueco poco a poco */
+.fila-entra {
+  animation: fila-entra 0.45s var(--eb-suave) both;
+}
+@keyframes fila-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.fila-sale {
+  interpolate-size: allow-keywords;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fila-sale 0.45s ease-in forwards;
+}
+/* Solo opacidad, transformaciones y sombra: animaciones baratas también en móviles modestos */
+@keyframes fila-sale {
+  35% {
+    opacity: 0.9;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+    transform: translateX(18px) scaleY(0.7);
+  }
+}
+.fila-sale .tarjeta {
+  border-color: var(--eb-rojo);
+  box-shadow: 0 0 18px -4px var(--eb-rojo);
+}
+
+/* Alta (cian) o edición (naranja) desde otro dispositivo: destello que se apaga solo */
+.fila--nueva .tarjeta,
+.fila--editada .tarjeta {
+  animation: destello 2.6s var(--eb-suave);
+}
+.fila--nueva .tarjeta {
+  --destello: var(--eb-cian);
+}
+.fila--editada .tarjeta {
+  --destello: var(--eb-naranja);
+}
+@keyframes destello {
+  0%,
+  35% {
+    border-color: var(--destello);
+    background-color: color-mix(in oklch, var(--destello) 14%, transparent);
+    box-shadow:
+      0 0 0 1px var(--destello),
+      0 0 24px -4px var(--destello);
+  }
+}
+
+/* Tarjetas fantasma mientras llega la plantilla */
+.esqueleto {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr 34px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 12px;
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio-s);
+  overflow: hidden;
+  opacity: calc(1 - var(--i) * 0.13);
+}
+.esqueleto__avatar,
+.esqueleto__lineas span,
+.esqueleto__dorsal {
+  background: rgb(120 205 255 / 0.08);
+}
+.esqueleto__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.esqueleto__lineas {
+  display: grid;
+  gap: 8px;
+}
+.esqueleto__lineas span {
+  height: 10px;
+  width: 72%;
+  border-radius: 6px;
+}
+.esqueleto__lineas span + span {
+  width: 46%;
+}
+.esqueleto__dorsal {
+  height: 22px;
+  border-radius: 6px;
+}
+.esqueleto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(120 205 255 / 0.13) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: barrido 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes barrido {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fila-entra,
+  .fila-sale,
+  .fila--nueva .tarjeta,
+  .fila--editada .tarjeta,
+  .esqueleto::after {
+    animation: none;
+  }
+}

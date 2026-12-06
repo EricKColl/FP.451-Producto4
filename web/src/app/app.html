@@ -1,0 +1,109 @@
+<!-- Ambiente: pista en perspectiva, halos y grano. Puramente decorativo -->
+<div class="ambiente" aria-hidden="true">
+  <div class="ambiente__halo ambiente__halo--cian"></div>
+  <div class="ambiente__halo ambiente__halo--naranja"></div>
+  <div class="ambiente__pista"></div>
+  <div class="ambiente__grano"></div>
+</div>
+
+<a class="saltar" href="#lista">Saltar a la plantilla</a>
+
+<app-header
+  [nombreEquipo]="nombreEquipo"
+  [totalJugadores]="totalJugadores"
+  [cargando]="cargando"
+  [conexion]="conexion"
+></app-header>
+
+<main class="escena container-fluid">
+  <div class="row align-items-start">
+    <!-- ZONA 1: LISTADO + FILTROS -->
+    <div class="col-12 col-lg-auto columna-plantilla">
+      <app-players
+        [jugadores]="jugadores"
+        [cargando]="cargando"
+        [errorConexion]="errorConexion"
+        [idSeleccionado]="fichaAbierta && jugadorActual ? jugadorActual.id : null"
+        (jugadorSeleccionado)="onJugadorSeleccionado($event)"
+      ></app-players>
+    </div>
+
+    <!-- ZONAS 2 y 3: ESCENARIO CON LA FICHA (DETALLE) Y EL VÍDEO (REPRODUCTOR) -->
+    <div class="col-12 col-lg columna-escenario">
+      <section
+        class="escenario"
+        [attr.data-estado]="fichaAbierta ? 'activo' : 'vacio'"
+        aria-label="Ficha del jugador"
+      >
+        <!-- La ficha y el reproductor se cargan aparte, cuando el navegador queda libre tras el arranque
+             (@defer): el primer pintado no espera a su código. Mientras tanto se ve el escenario en reposo. -->
+        @defer (on idle) {
+          @if (jugadorActual) {
+            <app-detail
+              [jugador]="jugadorActual"
+              [plantilla]="jugadores"
+              (cerrar)="onCerrarDetalle()"
+            >
+              <app-media [jugador]="jugadorActual"></app-media>
+            </app-detail>
+          } @else {
+            <ng-container *ngTemplateOutlet="reposo"></ng-container>
+          }
+        } @placeholder {
+          <ng-container *ngTemplateOutlet="reposo"></ng-container>
+        } @error {
+          <!-- No se ha podido descargar el código de la ficha (por ejemplo, la red se ha caído justo entonces) -->
+          <div class="reposo">
+            <i class="bi bi-cloud-slash reposo__error" aria-hidden="true"></i>
+            <h2 class="reposo__titulo">No se ha podido cargar la ficha</h2>
+            <p class="reposo__texto">
+              Comprueba la conexión y recarga la página para volver a intentarlo.
+            </p>
+            <button type="button" class="boton-primario" (click)="recargar()">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recargar
+            </button>
+          </div>
+        }
+
+        <ng-template #reposo>
+          <div class="holo-suelo" aria-hidden="true"></div>
+          <div class="reposo">
+            <div class="esfera" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span
+              ><span></span>
+            </div>
+            <div class="reposo__haz" aria-hidden="true"></div>
+            <h2 class="reposo__titulo">Selecciona un jugador</h2>
+            <p class="reposo__texto">
+              Elige a cualquier jugador de la plantilla para proyectar su ficha, sus estadísticas y
+              su vídeo.
+            </p>
+            <!-- Estado de la conexión con Cloud Firestore -->
+            <p class="reposo__pista mono" role="status">
+              {{
+                errorConexion
+                  ? 'SIN CONEXIÓN CON LA BASE DE DATOS'
+                  : cargando
+                    ? 'CONECTANDO CON FIRESTORE…'
+                    : 'PROYECTOR EN ESPERA · ' + totalJugadores + ' PERFILES CARGADOS'
+              }}
+            </p>
+            <!-- Cifras de la plantilla, calculadas en directo con los datos de Firestore -->
+            <app-panel-equipo [jugadores]="jugadores"></app-panel-equipo>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Avisos de éxito y error (AvisosService) -->
+<app-avisos></app-avisos>
+
+<footer class="pie">
+  <span class="pie__producto">Producto 2. [Accediendo desde cualquier lugar]</span>
+  <span class="pie__sep" aria-hidden="true"></span>
+  <span class="pie__equipo">Front Stack Attack</span>
+  <span class="pie__sep" aria-hidden="true"></span>
+  <span class="pie__app">EQUIPO BASKET</span>
+</footer>
