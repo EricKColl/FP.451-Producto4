@@ -1,4 +1,13 @@
-# EQUIPO BASKET · Producto 3 · Interfaz móvil
+# EQUIPO BASKET · Aplicación móvil (Productos 3 y 4)
+
+> **Producto 4 · Notificaciones push.** Esta aplicación es la del Producto 3 (versión `v3.0.0`) ampliada con react-native-firebase (Cloud Messaging). Como react-native-firebase lleva código nativo, **ya no se abre con Expo Go**: se usa una *app de desarrollo* propia, compilada con EAS Build, que se instala una sola vez en el móvil Android.
+>
+> 1. Instalar la app de desarrollo: abrir en el móvil el enlace de la última compilación (`npx eas-cli build:list --platform android`, o el enlace que comparte el coordinador) y descargar el APK. Android pedirá permiso para instalar aplicaciones de esa fuente.
+> 2. En el ordenador, dentro de `movil/`: `npm install` y `npm start` (es `expo start --dev-client`).
+> 3. Abrir la app «EQUIPO BASKET» del móvil y escanear el código QR de la terminal (móvil y ordenador en la misma wifi; si no conecta, `npx expo start --dev-client --tunnel`).
+>
+> Mientras solo cambie el código JavaScript no hace falta volver a compilar: la app de desarrollo lo carga desde el ordenador. Solo se compila de nuevo (`npm run build:android`) si cambian la configuración nativa (`app.json`) o las dependencias nativas. En el navegador (`w`) la aplicación funciona igual, sin notificaciones push.
+
 
 Aplicación móvil de EQUIPO BASKET hecha con **React Native** y **Expo** para la asignatura FP.451. Se conecta a la misma base de datos de **Cloud Firestore** que la aplicación web del Producto 2: lo que se cambia en la web (o en la consola de Firebase) aparece en el móvil al momento, sin recargar.
 
