@@ -1,0 +1,510 @@
+/* =========================================================
+   ESTILOS GLOBALES · EQUIPO BASKET
+   Sistema visual del rediseño: azul noche, cian holográfico
+   para la interfaz y naranja balón para la energía.
+   Bootstrap 5.3 en modo oscuro es la base; aquí se ajustan sus
+   variables a la paleta del proyecto y se definen las piezas
+   que comparten varios componentes.
+   Nadie más que Persona 1 toca este archivo.
+   ========================================================= */
+:root,
+[data-bs-theme='dark'] {
+  /* Fondos y superficies */
+  --eb-fondo-0: #05080f;
+  --eb-fondo-1: #0a1222;
+  --eb-fondo-2: #0f1b31;
+  --eb-vidrio: rgb(16 28 50 / 0.58);
+  --eb-vidrio-fuerte: rgb(13 23 42 / 0.82);
+  --eb-linea: rgb(120 205 255 / 0.14);
+  --eb-linea-fuerte: rgb(120 205 255 / 0.32);
+
+  /* Acentos */
+  --eb-cian: oklch(0.86 0.14 205);
+  --eb-cian-tenue: oklch(0.86 0.14 205 / 0.16);
+  --eb-azul: oklch(0.62 0.2 258);
+  --eb-naranja: oklch(0.74 0.19 50);
+  --eb-naranja-tenue: oklch(0.74 0.19 50 / 0.16);
+
+  /* Estados: operación correcta y error (avisos y formularios) */
+  --eb-verde: oklch(0.8 0.17 155);
+  --eb-rojo: oklch(0.7 0.2 22);
+  --eb-rojo-tenue: oklch(0.7 0.2 22 / 0.16);
+
+  /* Texto */
+  --eb-texto: #e9f2ff;
+  --eb-texto-2: #a9b8cf;
+  --eb-texto-3: #6f8098;
+
+  /* Tipografía */
+  --eb-fuente-titulos: 'Chakra Petch', 'Segoe UI', sans-serif;
+  --eb-fuente-texto: 'Inter', system-ui, sans-serif;
+  --eb-fuente-datos: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Forma y movimiento */
+  --eb-radio: 14px;
+  --eb-radio-s: 10px;
+  --eb-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --eb-camara: cubic-bezier(0.65, 0, 0.35, 1);
+  --eb-cabecera: 96px;
+
+  /* Bootstrap: misma paleta y tipografía */
+  --bs-body-font-family: var(--eb-fuente-texto);
+  --bs-body-font-size: 0.9375rem;
+  --bs-body-color: var(--eb-texto);
+  --bs-body-bg: var(--eb-fondo-0);
+  --bs-secondary-color: var(--eb-texto-2);
+  --bs-tertiary-color: var(--eb-texto-3);
+  --bs-border-color: var(--eb-linea);
+  --bs-link-color: var(--eb-cian);
+  --bs-link-color-rgb: 46, 235, 252;
+  --bs-link-hover-color: var(--eb-texto);
+  --bs-link-hover-color-rgb: 233, 242, 255;
+  --bs-heading-color: var(--eb-texto);
+  --bs-focus-ring-color: var(--eb-cian-tenue);
+}
+
+@media (max-width: 991.98px) {
+  :root {
+    --eb-cabecera: 78px;
+  }
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Los títulos siguen el interlineado del texto; cada componente fija el suyo cuando lo necesita */
+h1,
+h2,
+h3 {
+  line-height: inherit;
+}
+
+/* Datos, códigos y etiquetas */
+.mono {
+  font-family: var(--eb-fuente-datos);
+  letter-spacing: 0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--eb-cian);
+  outline-offset: 2px;
+}
+
+/* Enlace para saltar directamente a la plantilla con el teclado */
+.saltar {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--eb-cian);
+  color: var(--eb-fondo-0);
+  font-weight: 600;
+  text-decoration: none;
+}
+.saltar:focus {
+  top: 12px;
+}
+
+/* Panel de vidrio: fondo translúcido con desenfoque */
+.vidrio {
+  position: relative;
+  background: linear-gradient(180deg, rgb(20 34 60 / 0.6), rgb(9 16 30 / 0.66));
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+/* Esquinas HUD: escuadras cian que siguen el radio del panel */
+.hud {
+  position: relative;
+}
+.hud::before,
+.hud::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--eb-cian);
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px oklch(0.86 0.14 205 / 0.7));
+}
+.hud::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: inherit;
+}
+.hud::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-right-radius: inherit;
+}
+
+/* Botón redondo de cerrar (ficha y créditos) */
+.boton-cerrar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--eb-linea);
+  border-radius: 50%;
+  background: rgb(5 10 20 / 0.6);
+  color: var(--eb-texto);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.3s var(--eb-suave);
+}
+.boton-cerrar:hover {
+  border-color: var(--eb-naranja);
+  color: var(--eb-naranja);
+  transform: rotate(90deg);
+}
+
+/* Botones de texto: fantasma (secundario), primario (guardar) y peligro (borrar) */
+.boton-fantasma,
+.boton-primario,
+.boton-peligro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--eb-linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--eb-texto-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.boton-fantasma:hover,
+.boton-fantasma:active {
+  color: var(--eb-texto);
+  border-color: var(--eb-linea-fuerte);
+  background: rgb(120 205 255 / 0.06);
+}
+.boton-primario,
+.boton-peligro {
+  padding: 9px 18px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.boton-primario {
+  border-color: oklch(0.86 0.14 205 / 0.6);
+  background: var(--eb-cian-tenue);
+  color: var(--eb-cian);
+}
+.boton-primario:hover:not(:disabled) {
+  background: oklch(0.86 0.14 205 / 0.26);
+  color: var(--eb-texto);
+  box-shadow: 0 0 22px -6px var(--eb-cian);
+}
+.boton-peligro {
+  border-color: oklch(0.7 0.2 22 / 0.6);
+  background: var(--eb-rojo-tenue);
+  color: var(--eb-rojo);
+}
+.boton-peligro:hover:not(:disabled) {
+  background: oklch(0.7 0.2 22 / 0.28);
+  color: var(--eb-texto);
+  box-shadow: 0 0 22px -6px var(--eb-rojo);
+}
+.boton-fantasma:disabled,
+.boton-primario:disabled,
+.boton-peligro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ventanas: <dialog> nativo (Escape para cerrar, foco atrapado dentro y página inactiva).
+   La ventana no se desplaza entera: lo hace su contenido (.dialogo__cuerpo), así la cabecera,
+   los botones y las esquinas HUD quedan siempre a la vista. */
+.dialogo {
+  width: min(980px, calc(100vw - 32px));
+  max-height: min(86vh, 900px);
+  padding: 22px 24px;
+  color: var(--eb-texto);
+  overflow: hidden;
+  background-color: var(--eb-vidrio-fuerte);
+}
+.dialogo[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialogo__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eb-linea-fuerte) transparent;
+}
+.dialogo::backdrop {
+  background: rgb(3 6 12 / 0.72);
+  backdrop-filter: blur(6px);
+}
+.dialogo[open] {
+  animation: abrir-dialogo 0.45s var(--eb-suave);
+}
+.dialogo__cab {
+  flex-shrink: 0;
+}
+@keyframes abrir-dialogo {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+.dialogo__cab {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dialogo__codigo {
+  margin: 0;
+  color: var(--eb-cian);
+  font-size: 0.72rem;
+}
+.dialogo__titulo {
+  margin: 4px 0 0;
+  font-family: var(--eb-fuente-titulos);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+.dialogo__intro,
+.dialogo__nota {
+  margin: 12px 0;
+  color: var(--eb-texto-2);
+  font-size: 0.88rem;
+}
+.dialogo__nota {
+  color: var(--eb-texto-3);
+  font-size: 0.78rem;
+}
+/* Botones de la ventana: alineados a la derecha (en móvil, uno debajo de otro) */
+.dialogo__pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+@media (max-width: 767.98px) {
+  .dialogo {
+    padding: 18px 16px;
+  }
+  .dialogo__pie > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* Campos de formulario (filtros, alta y edición): etiqueta, caja, ayuda y error */
+.campo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.campo__etq {
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eb-texto-3);
+}
+.campo__caja {
+  border: 1px solid var(--eb-linea);
+  border-radius: var(--eb-radio-s);
+  background-color: rgb(5 10 20 / 0.6);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.campo__caja:focus-within,
+.form-select.campo__caja:focus,
+.form-control.campo__caja:focus {
+  border-color: var(--eb-cian);
+  box-shadow:
+    0 0 0 3px var(--eb-cian-tenue),
+    0 0 24px -6px var(--eb-cian);
+}
+.input-group.campo__caja {
+  flex-wrap: nowrap;
+}
+.campo__caja .input-group-text {
+  padding: 0 0 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--eb-texto-3);
+}
+.campo__caja .form-control,
+.form-control.campo__caja,
+.form-select.campo__caja {
+  min-width: 0;
+  padding: 10px 12px;
+  background-color: transparent;
+  color: var(--eb-texto);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.campo__caja .form-control {
+  padding-left: 10px;
+  border: 0;
+  border-radius: 0 var(--eb-radio-s) var(--eb-radio-s) 0;
+  box-shadow: none;
+}
+.form-control.campo__caja {
+  background-color: rgb(5 10 20 / 0.6);
+}
+.campo__caja .form-control::placeholder,
+.form-control.campo__caja::placeholder {
+  color: var(--eb-texto-3);
+}
+.form-select.campo__caja {
+  padding-right: 32px;
+  background-color: rgb(5 10 20 / 0.6);
+  /* Flecha del desplegable en el gris de las etiquetas (bi-chevron-down) */
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%236f8098' fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3e%3c/svg%3e");
+  background-position: right 12px center;
+  background-size: 12px 12px;
+  cursor: pointer;
+}
+.form-select.campo__caja option {
+  background: var(--eb-fondo-1);
+}
+/* Campo con error: borde rojo y mensaje debajo */
+.campo__caja.no-valido,
+.campo__caja.no-valido:focus,
+.campo__caja.no-valido:focus-within {
+  border-color: var(--eb-rojo);
+  box-shadow: 0 0 0 3px var(--eb-rojo-tenue);
+}
+.campo__ayuda,
+.campo__error {
+  margin: 0;
+  font-size: 0.76rem;
+}
+.campo__ayuda {
+  color: var(--eb-texto-3);
+}
+.campo__error {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--eb-rojo);
+}
+
+/* Deslizadores de progreso y volumen: la parte recorrida va en cian */
+.rango {
+  --relleno: 0%;
+  flex: 1;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.rango:focus {
+  box-shadow: none;
+}
+.rango::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--eb-cian) var(--relleno),
+    rgb(120 205 255 / 0.15) var(--relleno)
+  );
+}
+.rango::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--eb-cian) var(--relleno),
+    rgb(120 205 255 / 0.15) var(--relleno)
+  );
+}
+.rango::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eb-texto);
+  box-shadow:
+    0 0 0 3px oklch(0.86 0.14 205 / 0.35),
+    0 0 12px var(--eb-cian);
+}
+.rango::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eb-texto);
+  box-shadow:
+    0 0 0 3px oklch(0.86 0.14 205 / 0.35),
+    0 0 12px var(--eb-cian);
+}
+.rango:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Movimiento reducido: todo quieto, nada se pierde */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Transición de la tarjeta a la ficha (View Transitions): el retrato vuela y el resto funde rápido */
+::view-transition-group(retrato) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(retrato),
+::view-transition-new(retrato) {
+  border-radius: 50%;
+  overflow: hidden;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}

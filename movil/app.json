@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "EQUIPO BASKET",
+    "slug": "equipo-basket-movil",
+    "version": "3.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#05080f",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#05080f"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#05080f",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "EQUIPO BASKET",
+      "themeColor": "#0a1222",
+      "backgroundColor": "#05080f"
+    },
+    "plugins": ["expo-video", "expo-image", "expo-font"]
+  }
+}
