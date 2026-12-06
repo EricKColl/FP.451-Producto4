@@ -50,6 +50,12 @@
       ],
       "@react-native-firebase/app",
       "@react-native-firebase/messaging"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "70aa9a14-42d6-4c56-87d5-02e8eada2ba8"
+      }
+    },
+    "owner": "erickcoll"
   }
 }
