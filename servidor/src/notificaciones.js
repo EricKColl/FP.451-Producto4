@@ -51,6 +51,7 @@ export async function enviarATodos({ titulo, texto, datos = {} }) {
     // Limpieza de tokens que ya no existen
     const borrados = [];
     respuesta.responses.forEach((r, k) => {
+      if (!r.success) console.warn(`Envío fallido (${lote[k].slice(0, 12)}…): ${r.error?.code}`);
       if (!r.success && TOKEN_CADUCADO.has(r.error?.code)) {
         borrados.push(db.collection('dispositivos').doc(lote[k]).delete());
       }
