@@ -12,8 +12,9 @@ Cloud Functions exige el plan de pago Blaze, que la UOC no ofrece. Con la aproba
 
 ```bash
 npm install
-npm run prueba   # envía una notificación de prueba a todos los dispositivos registrados
-npm start        # deja el servicio escuchando la plantilla (Ctrl+C para pararlo)
+npm run prueba        # envía una notificación de prueba a todos los dispositivos registrados
+npm run prueba -- 3   # lo mismo, y al tocarla se abre la ficha del jugador 3 (Kobe Bryant)
+npm start             # deja el servicio escuchando la plantilla (Ctrl+C para pararlo)
 ```
 
 Variable opcional `URL_WEB`: dirección `https` de la aplicación web que se abre al tocar la notificación en el navegador.
