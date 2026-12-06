@@ -1,0 +1,30 @@
+# Dependencias: no se suben nunca (se instalan con npm install)
+node_modules/
+
+# Aplicación web (Angular)
+web/dist/
+web/.angular/
+
+# Aplicación móvil (Expo): las carpetas nativas las genera EAS Build
+movil/.expo/
+movil/dist/
+movil/web-build/
+movil/android/
+movil/ios/
+*.apk
+*.aab
+
+# Servicio de notificaciones: la clave privada de la cuenta de servicio NO se sube nunca
+servidor/clave-servicio.json
+*-firebase-adminsdk-*.json
+.env
+.env.*
+
+# Herramientas
+.firebase/
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
