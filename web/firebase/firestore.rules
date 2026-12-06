@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Reglas de seguridad de Cloud Firestore · EQUIPO BASKET (Producto 2)
+// Reglas de seguridad de Cloud Firestore · EQUIPO BASKET (Productos 2 y 4)
 // La aplicación no tiene inicio de sesión: cualquiera puede leer la plantilla y modificarla,
 // pero solo se aceptan jugadores con todos los campos del modelo y valores válidos.
 service cloud.firestore {
@@ -19,6 +19,20 @@ service cloud.firestore {
         && request.resource.data.creadoEn == resource.data.creadoEn
         && request.resource.data.actualizadoEn == request.time;
 
+      allow delete: if true;
+    }
+
+    // Dispositivos que reciben las notificaciones push (Producto 4). El identificador es el token
+    // de Firebase Cloud Messaging. Las aplicaciones solo pueden registrar o borrar su propio token,
+    // con exactamente estos dos campos; nadie puede leer la lista desde una aplicación: la lee el
+    // servicio de notificaciones con el SDK de administración, que no pasa por estas reglas.
+    match /dispositivos/{token} {
+      allow read: if false;
+      allow create, update: if token.size() >= 20 && token.size() <= 500
+        && request.resource.data.keys().hasOnly(['plataforma', 'actualizadoEn'])
+        && request.resource.data.keys().hasAll(['plataforma', 'actualizadoEn'])
+        && request.resource.data.plataforma in ['web', 'android']
+        && request.resource.data.actualizadoEn == request.time;
       allow delete: if true;
     }
 
