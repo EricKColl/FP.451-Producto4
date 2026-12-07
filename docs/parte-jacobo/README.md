@@ -18,14 +18,15 @@ Con la web visible, Angular muestra el mensaje y ofrece «Ver ficha». En segund
 
 ## Pruebas y evidencias
 
-| Comprobación                                             | Resultado                                                                                                                                            |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compilación de Angular y comprobación de formato         | Correctas                                                                                                                                            |
-| Permiso, activación, reintento y navegación              | 11 pruebas automatizadas correctas                                                                                                                   |
-| Obtención del token                                      | Firebase emitió un token real para un perfil temporal de Chrome. El registro en Firestore se simuló en esa sesión y el token se eliminó al terminar. |
-| Aviso con la página visible                              | Un push local de DevTools mostró el aviso y el botón «Ver ficha». Jacobo confirmó que el aviso aparecía en su Chrome.                                |
-| Clic en una notificación con pestaña existente o cerrada | La prueba automatizada con Chrome simuló el clic del sistema y comprobó que la ficha de Kobe Bryant se abría en ambos casos.                         |
-| Envío real desde el servidor del equipo                  | Pendiente de la prueba de integración con Firebase.                                                                                                  |
+| Comprobación                                             | Resultado                                                                                                                               |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Compilación de Angular y comprobación de formato         | Correctas                                                                                                                               |
+| Service workers en producción                            | Chrome activó la PWA de Angular y el worker de Firebase en ámbitos separados.                                                           |
+| Permiso, activación, reintento y navegación              | 12 pruebas automatizadas correctas                                                                                                      |
+| Obtención del token                                      | Firebase emitió un token real y Firestore confirmó su registro en Chrome. Al terminar se eliminaron el documento y el token temporales. |
+| Aviso con la página visible                              | Un push local de DevTools mostró el aviso y el botón «Ver ficha». Jacobo confirmó que el aviso aparecía en su Chrome.                   |
+| Clic en una notificación con pestaña existente o cerrada | La prueba automatizada con Chrome simuló el clic del sistema y comprobó que la ficha de Kobe Bryant se abría en ambos casos.            |
+| Envío real desde el servidor del equipo                  | Pendiente de la prueba de integración con Firebase.                                                                                     |
 
 ### Capturas en Chrome
 
@@ -47,7 +48,7 @@ Con la web visible, Angular muestra el mensaje y ofrece «Ver ficha». En segund
 
 ### Cómo reproducir la prueba
 
-Desde la carpeta `web`, ejecuta `node --test tests/jacobo/notificaciones.test.cjs` para repetir las 11 pruebas. [Archivo de pruebas](../../web/tests/jacobo/notificaciones.test.cjs)
+Desde la carpeta `web`, ejecuta `node --test tests/jacobo/notificaciones.test.cjs` para repetir las 12 pruebas. [Archivo de pruebas](../../web/tests/jacobo/notificaciones.test.cjs)
 
 1. Arranca la web con `npm start` y ábrela en Chrome. Pulsa «Activar avisos» y concede el permiso.
 2. En DevTools, abre **Application → Service Workers**. Busca `firebase-messaging-sw.js`, pega el mensaje siguiente en el campo **Push** y pulsa el botón **Push**. [Panel de Service Workers de Chrome](https://chromium.googlesource.com/devtools/devtools-frontend/+/refs/heads/main/front_end/panels/application/ServiceWorkersView.ts)

@@ -30,6 +30,12 @@ function prepararServicio(t, { permiso = 'default', seguro = true } = {}) {
   const firebase = {};
   const avisos = { info: t.mock.fn(), error: t.mock.fn() };
   const dispositivos = { registrar: t.mock.fn(async () => {}) };
+  const confirmacion = {
+    confirmadaATiempo: t.mock.fn(async (escritura) => {
+      await escritura;
+      return true;
+    }),
+  };
   const limpiezas = [];
   const destruir = () => {
     destruccion.destroyed = true;
@@ -72,6 +78,7 @@ function prepararServicio(t, { permiso = 'default', seguro = true } = {}) {
     '../firebase': { FIREBASE_APP: firebase },
     './avisos.service': { AvisosService: avisos },
     './dispositivos.service': { DispositivosService: dispositivos },
+    './jugadores.service': confirmacion,
     'firebase/messaging': sdk,
   };
   const modulo = { exports: {} };
@@ -98,6 +105,7 @@ function prepararServicio(t, { permiso = 'default', seguro = true } = {}) {
     registro,
     firebase,
     dispositivos,
+    confirmacion,
     avisos,
     documento,
     notificacion,
@@ -204,6 +212,29 @@ test('un fallo de registro deja reintentar sin duplicar la escucha', async (t) =
   assert.equal(dispositivos.registrar.mock.callCount(), 2);
   assert.equal(notificacion.requestPermission.mock.callCount(), 1);
   assert.equal(sdk.onMessage.mock.callCount(), 1);
+});
+
+test('si Firestore no confirma el registro a tiempo se puede reintentar', async (t) => {
+  const { servicio, dispositivos, confirmacion, avisos } = prepararServicio(t);
+  let terminarRegistro;
+  dispositivos.registrar.mock.mockImplementationOnce(
+    () => new Promise((resolver) => (terminarRegistro = resolver)),
+  );
+  confirmacion.confirmadaATiempo.mock.mockImplementationOnce(async () => false);
+  await siguienteTurno();
+
+  const activacion = servicio.activar();
+  try {
+    await siguienteTurno();
+    assert.equal(servicio.estado(), 'desactivadas');
+    assert.match(avisos.info.mock.calls[0].arguments[0], /registro/);
+  } finally {
+    terminarRegistro();
+    await activacion;
+  }
+
+  await servicio.activar();
+  assert.equal(servicio.estado(), 'activadas');
 });
 
 test('la pestaña visible muestra un aviso y Ver ficha consume el id de FCM', async (t) => {

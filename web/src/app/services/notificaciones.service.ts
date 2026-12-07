@@ -4,6 +4,7 @@ import { environment } from '../../environments/environment';
 import { FIREBASE_APP } from '../firebase';
 import { AvisosService } from './avisos.service';
 import { DispositivosService } from './dispositivos.service';
+import { confirmadaATiempo } from './jugadores.service';
 
 const RUTA_WORKER = 'firebase-messaging-sw.js';
 
@@ -64,12 +65,18 @@ export class NotificacionesService {
       this.dejarDeEscuchar ??= sdk.onMessage(mensajeria, (mensaje) =>
         this.alRecibirMensaje(mensaje),
       );
-      await this.dispositivos.registrar(token);
+      const confirmado = await confirmadaATiempo(this.dispositivos.registrar(token));
 
-      if (Notification.permission === 'granted') {
+      const permisoActual = Notification.permission;
+      if (confirmado && permisoActual === 'granted') {
         this.estadoActual.set('activadas');
       } else {
-        this.aplicarPermiso(Notification.permission);
+        this.aplicarPermiso(permisoActual);
+        if (!confirmado && permisoActual === 'granted') {
+          this.avisos.info(
+            'El registro de avisos sigue pendiente. Puedes reintentarlo cuando vuelva la conexión.',
+          );
+        }
       }
     } catch (error) {
       this.aplicarPermiso(Notification.permission);
