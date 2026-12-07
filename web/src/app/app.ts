@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  effect,
   HostListener,
   inject,
   Injector,
@@ -17,6 +18,7 @@ import { AvisosComponent } from './components/avisos/avisos.component';
 import { PanelEquipoComponent } from './components/panel-equipo/panel-equipo.component';
 import { Jugador } from './models/jugador.model';
 import { EstadoConexion, JugadoresService } from './services/jugadores.service';
+import { NotificacionesService } from './services/notificaciones.service';
 
 @Component({
   selector: 'app-root',
@@ -52,8 +54,18 @@ export class App {
   private injector = inject(Injector);
   private cdr = inject(ChangeDetectorRef);
   private cierrePendiente?: number;
+  private readonly notificaciones = inject(NotificacionesService);
 
   constructor() {
+    // Cuando el navegador abre una pestaña nueva, el service worker pasa el jugador en la URL.
+    const url = new URL(document.location.href);
+    const jugadorPedido = url.searchParams.get('jugador');
+    if (jugadorPedido) {
+      this.notificaciones.jugadorPedido.set(jugadorPedido);
+      url.searchParams.delete('jugador');
+      history.replaceState(history.state, '', url.href);
+    }
+    effect(() => this.abrirJugadorPedido());
     const servicio = inject(JugadoresService);
     servicio.conexion$.pipe(takeUntilDestroyed()).subscribe((estado) => {
       this.conexion = estado;
@@ -91,11 +103,25 @@ export class App {
         this.jugadorActual = nuevo;
       }
     }
+    this.abrirJugadorPedido();
     this.cdr.markForCheck();
   }
 
-  // Lo llama PlayersComponent mediante su @Output (jugadorSeleccionado)
+  private abrirJugadorPedido(): void {
+    const id = this.notificaciones.jugadorPedido();
+    if (!id) return;
+
+    // Si la plantilla aún se está sincronizando, se reintenta cuando llegue la nueva lectura.
+    const jugador = this.jugadores.find((elemento) => elemento.id === id);
+    if (jugador) {
+      this.onJugadorSeleccionado(jugador);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // Lo llaman el listado y los avisos push para abrir la misma ficha.
   onJugadorSeleccionado(jugador: Jugador): void {
+    this.notificaciones.jugadorPedido.set(null);
     const mostrar = () => {
       clearTimeout(this.cierrePendiente);
       this.jugadorActual = jugador;

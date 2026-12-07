@@ -1,8 +1,11 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import type { MessagePayload } from 'firebase/messaging';
 import { environment } from '../../environments/environment';
 import { FIREBASE_APP } from '../firebase';
 import { AvisosService } from './avisos.service';
 import { DispositivosService } from './dispositivos.service';
+
+const RUTA_WORKER = 'firebase-messaging-sw.js';
 
 export type EstadoNotificaciones =
   'comprobando' | 'no-disponible' | 'desactivadas' | 'activando' | 'activadas' | 'bloqueadas';
@@ -15,10 +18,13 @@ export class NotificacionesService {
   private readonly destruccion = inject(DestroyRef);
   private readonly estadoActual = signal<EstadoNotificaciones>('comprobando');
   private sdk?: typeof import('firebase/messaging');
+  private dejarDeEscuchar?: () => void;
 
   readonly estado = this.estadoActual.asReadonly();
+  readonly jugadorPedido = signal<string | null>(null);
 
   constructor() {
+    this.destruccion.onDestroy(() => this.dejarDeEscuchar?.());
     void this.comprobar();
   }
 
@@ -44,15 +50,20 @@ export class NotificacionesService {
       }
 
       // El ámbito propio permite que Angular siga controlando la PWA con ngsw-worker.js.
-      const registro = await navigator.serviceWorker.register('firebase-messaging-sw.js', {
+      const registro = await navigator.serviceWorker.register(RUTA_WORKER, {
         scope: 'firebase-cloud-messaging-push-scope',
       });
       await esperarServiceWorker(registro);
 
-      const token = await sdk.getToken(sdk.getMessaging(this.app), {
+      const mensajeria = sdk.getMessaging(this.app);
+      const token = await sdk.getToken(mensajeria, {
         vapidKey: environment.vapidKey,
         serviceWorkerRegistration: registro,
       });
+      if (this.destruccion.destroyed) return;
+      this.dejarDeEscuchar ??= sdk.onMessage(mensajeria, (mensaje) =>
+        this.alRecibirMensaje(mensaje),
+      );
       await this.dispositivos.registrar(token);
 
       if (Notification.permission === 'granted') {
@@ -72,6 +83,14 @@ export class NotificacionesService {
       if (!globalThis.isSecureContext || !('Notification' in globalThis)) {
         this.estadoActual.set('no-disponible');
         return;
+      }
+
+      const trabajadores = navigator.serviceWorker;
+      if (trabajadores) {
+        trabajadores.addEventListener('message', this.alPulsarNotificacion);
+        this.destruccion.onDestroy(() =>
+          trabajadores.removeEventListener('message', this.alPulsarNotificacion),
+        );
       }
 
       const sdk = await import('firebase/messaging');
@@ -108,8 +127,43 @@ export class NotificacionesService {
   }
 
   private aplicarPermiso(permiso: NotificationPermission): void {
+    if (permiso !== 'granted') {
+      this.dejarDeEscuchar?.();
+      this.dejarDeEscuchar = undefined;
+    }
     this.estadoActual.set(permiso === 'denied' ? 'bloqueadas' : 'desactivadas');
   }
+
+  private alRecibirMensaje(mensaje: MessagePayload): void {
+    if (document.hidden || Notification.permission !== 'granted') return;
+
+    const titulo = mensaje.notification?.title ?? 'EQUIPO BASKET';
+    const cuerpo = mensaje.notification?.body;
+    const jugadorId = mensaje.data?.['jugadorId'];
+    this.avisos.info(cuerpo ? [titulo, cuerpo].join(' · ') : titulo, {
+      duracion: 9000,
+      accion: jugadorId
+        ? {
+            texto: 'Ver ficha',
+            icono: 'bi-person-vcard',
+            ejecutar: () => this.jugadorPedido.set(jugadorId),
+          }
+        : undefined,
+    });
+  }
+
+  private readonly alPulsarNotificacion = (evento: MessageEvent): void => {
+    const datos = evento.data;
+    if (
+      evento.source instanceof ServiceWorker &&
+      evento.source.scriptURL === new URL(RUTA_WORKER, document.baseURI).href &&
+      datos?.tipo === 'abrir-jugador' &&
+      typeof datos.jugadorId === 'string' &&
+      datos.jugadorId
+    ) {
+      this.jugadorPedido.set(datos.jugadorId);
+    }
+  };
 }
 
 // Un registro nuevo puede estar aún instalándose. FCM necesita que ya esté activo.
