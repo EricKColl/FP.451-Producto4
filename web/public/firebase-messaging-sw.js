@@ -30,8 +30,8 @@ async function abrirAplicacion(jugadorId) {
 
 // El SDK muestra por sí mismo los mensajes con título y cuerpo cuando la web no está visible.
 importScripts(
-  'https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/13.0.0/firebase-messaging-compat.js',
+  'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js',
 );
 
 // Configuración pública de la misma aplicación web que usa Angular (environment.ts).
