@@ -228,6 +228,20 @@
   border-color: var(--eb-cian);
   color: var(--eb-cian);
 }
+.notificar--activadas {
+  border-color: rgb(94 230 164 / 0.55);
+  color: #5ee6a4;
+  cursor: default;
+}
+.notificar--bloqueadas {
+  border-color: rgb(255 107 107 / 0.5);
+  color: #ff9b9b;
+}
+.notificar:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
 .estado {
   --tono: var(--eb-texto-3);
   display: inline-flex;
