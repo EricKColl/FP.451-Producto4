@@ -1,0 +1,19 @@
+{
+  "name": "equipo-basket-notificaciones",
+  "version": "1.0.0",
+  "description": "Servicio de notificaciones push de EQUIPO BASKET: escucha Cloud Firestore y envía con Firebase Cloud Messaging (Producto 4)",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "prueba": "node src/prueba.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

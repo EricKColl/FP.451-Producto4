@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+.subida {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.subida--video {
+  grid-template-columns: 160px 1fr;
+}
+
+.subida__vista {
+  aspect-ratio: 1;
+  border: 1px solid var(--eb-linea);
+  border-radius: 50%;
+  background: rgb(5 10 20 / 0.6);
+  overflow: hidden;
+}
+
+.subida--video .subida__vista {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--eb-radio-s);
+}
+
+.subida__vista img,
+.subida__vista video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.subida__vacia {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--eb-texto-3);
+  font-size: 1.8rem;
+}
+
+.subida__panel {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.subida__boton {
+  cursor: pointer;
+}
+
+.subida__boton:focus-within {
+  outline: 2px solid var(--eb-cian);
+  outline-offset: 2px;
+}
+
+.subida__boton--bloqueado {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.subida__barra {
+  width: 100%;
+  height: 6px;
+  border-radius: 6px;
+  background: rgb(120 205 255 / 0.15);
+  overflow: hidden;
+}
+
+.subida__barra span {
+  display: block;
+  height: 100%;
+  background: var(--eb-cian);
+  box-shadow: 0 0 12px var(--eb-cian);
+  transition: width 0.2s;
+}
+
+@media (max-width: 575.98px) {
+  .subida,
+  .subida--video {
+    grid-template-columns: 1fr;
+  }
+
+  .subida__vista {
+    width: 96px;
+  }
+
+  .subida--video .subida__vista {
+    width: 100%;
+  }
+}
+
+/* ---------- Arrastrar y soltar ---------- */
+.subida__vista {
+  position: relative;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.subida__vacia {
+  grid-auto-flow: row;
+  align-content: center;
+  gap: 2px;
+}
+.subida__vacia small {
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.subida--arrastrando .subida__vista {
+  border: 1px dashed var(--eb-cian);
+  box-shadow: 0 0 22px -4px var(--eb-cian);
+}
+.subida__soltar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  background: rgb(5 10 20 / 0.82);
+  color: var(--eb-cian);
+  font-family: var(--eb-fuente-datos);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.subida__soltar i {
+  font-size: 1.4rem;
+}

@@ -1,0 +1,253 @@
+<!-- Fondo: la foto del jugador convertida en holograma; la "cámara" la recorre al cambiar de pestaña -->
+<div class="holo-fondo" aria-hidden="true">
+  <div
+    class="holo-fondo__foto"
+    [style.background-image]="
+      jugador.foto && !fotoRota ? 'url(' + (jugador.foto | miniatura: 1600 : 0) + ')' : 'none'
+    "
+    [style.--fx]="vistas[vista].fx"
+    [style.--fy]="vistas[vista].fy"
+    [style.--fs]="vistas[vista].fs"
+  ></div>
+  <div class="holo-fondo__tinte"></div>
+  <div class="holo-fondo__vineta"></div>
+</div>
+<p class="holo-dorsal" aria-hidden="true">{{ jugador.dorsal }}</p>
+<div class="holo-suelo" aria-hidden="true"></div>
+
+<div class="escenario__barra">
+  <p class="escenario__codigo mono">
+    FICHA <b>{{ codigo }}</b
+    >/{{ total }} · {{ jugador.posicion | uppercase }}
+  </p>
+  <div class="escenario__acciones">
+    <button
+      type="button"
+      class="boton-fantasma boton-editar"
+      [attr.aria-label]="'Editar a ' + jugador.nombre + ' ' + jugador.apellidos"
+      aria-haspopup="dialog"
+      matTooltip="Editar jugador"
+      (click)="editar()"
+    >
+      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+      <span class="boton-editar__texto">Editar</span>
+    </button>
+    <button
+      #botonCerrar
+      type="button"
+      class="boton-cerrar"
+      aria-label="Cerrar ficha"
+      matTooltip="Cerrar ficha (Esc)"
+      (click)="onCerrar()"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Pestañas (nav de Bootstrap con el patrón tablist accesible) -->
+<div class="pestanas nav nav-pills" role="tablist" aria-label="Secciones de la ficha">
+  <span #indicador class="pestanas__indicador" aria-hidden="true"></span>
+  <button
+    *ngFor="let v of vistas; let i = index"
+    #pestana
+    type="button"
+    role="tab"
+    class="pestana nav-link"
+    [id]="'tab-' + v.id"
+    [attr.aria-controls]="'vista-' + v.id"
+    [attr.aria-selected]="i === vista"
+    [attr.tabindex]="i === vista ? 0 : -1"
+    (click)="irA(i)"
+    (keydown)="teclaPestana($event, i)"
+  >
+    <i class="bi" [ngClass]="v.icono" aria-hidden="true"></i>{{ v.nombre }}
+  </button>
+</div>
+
+<!-- Mundo: las tres vistas en fila; la pista se desplaza hasta la vista activa -->
+<div class="mundo">
+  <div #pista class="pista">
+    <!-- PERFIL -->
+    <article
+      class="vista"
+      id="vista-perfil"
+      role="tabpanel"
+      aria-labelledby="tab-perfil"
+      [class.activa]="vista === 0"
+      [attr.inert]="vista === 0 ? null : ''"
+    >
+      <div class="perfil">
+        <div class="perfil__retrato">
+          <div class="holograma entra" style="--i: 0">
+            <div class="holograma__anillo" aria-hidden="true"></div>
+            <div class="holograma__anillo holograma__anillo--2" aria-hidden="true"></div>
+            <div class="holograma__foto">
+              <!-- La foto se amplía en el visor a pantalla completa -->
+              <button
+                *ngIf="jugador.foto && !fotoRota; else iniciales"
+                type="button"
+                class="holograma__ampliar"
+                [attr.aria-label]="'Ampliar la foto de ' + jugador.nombre + ' ' + jugador.apellidos"
+                aria-haspopup="dialog"
+                matTooltip="Ampliar foto"
+                (click)="visorFoto.abrir()"
+              >
+                <img
+                  [src]="jugador.foto | miniatura: 600"
+                  [alt]="'Foto de ' + jugador.nombre + ' ' + jugador.apellidos"
+                  width="300"
+                  height="300"
+                  (error)="fotoRota = true"
+                />
+                <i class="bi bi-arrows-angle-expand holograma__lupa" aria-hidden="true"></i>
+              </button>
+              <!-- Sin foto: las iniciales, como en el listado -->
+              <ng-template #iniciales>
+                <span class="holograma__iniciales" aria-hidden="true">
+                  {{ jugador.nombre.charAt(0) }}{{ jugador.apellidos.charAt(0) }}
+                </span>
+              </ng-template>
+            </div>
+            <div class="holograma__proyector" aria-hidden="true"></div>
+            <span class="holograma__dorsal">
+              <span class="visually-hidden">Dorsal </span>#{{ jugador.dorsal }}
+            </span>
+          </div>
+          <!-- Atribución de la foto junto a la imagen -->
+          <p *ngIf="credito" class="credito-foto entra" style="--i: 1">
+            Foto: {{ autorFoto }} ·
+            <a [href]="credito.origen" target="_blank" rel="noopener">{{ credito.licencia }}</a
+            >, Wikimedia Commons
+          </p>
+        </div>
+
+        <div class="perfil__info">
+          <span class="etiqueta-pos entra" style="--i: 1">
+            <i class="bi bi-crosshair" aria-hidden="true"></i>{{ jugador.posicion }}
+          </span>
+          <h2 class="perfil__nombre entra" style="--i: 2">
+            {{ jugador.nombre }} <span>{{ jugador.apellidos }}</span>
+          </h2>
+          <p *ngIf="equipo" class="perfil__equipo mono entra" style="--i: 3">
+            {{ equipo | uppercase }}
+          </p>
+          <!-- Última modificación en Firestore, en tiempo relativo («hace 3 minutos») -->
+          @if (actualizado) {
+            <p class="perfil__actualizado mono entra" style="--i: 3">
+              <i class="bi bi-clock-history" aria-hidden="true"></i> {{ actualizado }}
+            </p>
+          }
+          <dl class="datos">
+            <div *ngFor="let dato of datos; let i = index" class="dato entra" [style.--i]="4 + i">
+              <dt>{{ dato.etiqueta }}</dt>
+              <dd>{{ dato.valor }}</dd>
+            </div>
+          </dl>
+          <p class="cita entra" style="--i: 10">{{ resumen }}</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ESTADÍSTICAS -->
+    <article
+      class="vista"
+      id="vista-stats"
+      role="tabpanel"
+      aria-labelledby="tab-stats"
+      [class.activa]="vista === 1"
+      [attr.inert]="vista === 1 ? null : ''"
+    >
+      <div class="stats">
+        <div class="stats__cab entra" style="--i: 0">
+          <h2 class="stats__titulo">
+            {{ jugador.nombre }} <span>{{ jugador.apellidos }}</span>
+          </h2>
+          <p class="stats__nota mono">
+            {{ temporada ? 'TEMPORADA REGULAR ' + temporada + ' · ' : '' }}MEDIAS POR PARTIDO
+          </p>
+        </div>
+
+        <div class="anillos">
+          <div
+            *ngFor="let anillo of anillos; let i = index"
+            class="anillo vidrio hud entra"
+            [class.anillo--naranja]="anillo.naranja"
+            [style.--i]="i + 1"
+          >
+            <div class="anillo__grafico">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="anillo__fondo" cx="50" cy="50" r="46"></circle>
+                <circle
+                  class="anillo__valor"
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  [style.stroke-dashoffset]="desplazamientoAnillo(anillo)"
+                ></circle>
+              </svg>
+              <p class="anillo__cifra">{{ anillo.mostrado | number: '1.1-1' }}</p>
+            </div>
+            <p class="anillo__etq">{{ anillo.etiqueta }}</p>
+            <p class="anillo__rango mono">máx. plantilla {{ anillo.max | number: '1.1-1' }}</p>
+          </div>
+        </div>
+
+        <div class="barras vidrio entra" style="--i: 4">
+          <p class="barras__titulo">Comparativa con la plantilla</p>
+          <div *ngFor="let barra of barras" class="barra">
+            <span>{{ barra.etiqueta }}</span>
+            <span class="barra__pista">
+              <span
+                class="barra__relleno"
+                [style.width.%]="
+                  statsVisibles ? (barra.fraccion > 1 ? 100 : barra.fraccion * 100) : 0
+                "
+              ></span>
+              <span
+                *ngIf="barra.media !== null"
+                class="barra__media"
+                [style.left.%]="barra.media * 100"
+              ></span>
+            </span>
+            <span class="barra__valor mono">{{ barra.texto }}</span>
+          </div>
+          <p class="leyenda"><i></i>media de la plantilla</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- VÍDEO: el MediaComponent que proyecta App -->
+    <article
+      class="vista"
+      id="vista-video"
+      role="tabpanel"
+      aria-labelledby="tab-video"
+      [class.activa]="vista === 2"
+      [attr.inert]="vista === 2 ? null : ''"
+    >
+      <ng-content></ng-content>
+      <!-- Origen del fragmento de vídeo, junto al reproductor (como el crédito de la foto) -->
+      <p *ngIf="creditoVideo" class="credito-video">
+        Vídeo original:
+        <a [href]="creditoVideo.url" target="_blank" rel="noopener">{{ creditoVideo.titulo }}</a>
+        · {{ creditoVideo.canal }} (YouTube)
+      </p>
+    </article>
+  </div>
+</div>
+
+<!-- Edición: el formulario común con los datos del jugador -->
+<app-formulario-jugador [guardando]="guardando" (guardar)="guardarCambios($event)">
+  @if (errorGuardado) {
+    <p class="campo__error" role="alert">{{ errorGuardado }}</p>
+  }
+</app-formulario-jugador>
+
+<!-- Visor de la foto a pantalla completa -->
+<app-visor-foto
+  #visorFoto
+  [foto]="jugador.foto"
+  [nombre]="jugador.nombre + ' ' + jugador.apellidos"
+  [pie]="credito ? 'Foto: ' + autorFoto + ' · ' + credito.licencia : ''"
+></app-visor-foto>

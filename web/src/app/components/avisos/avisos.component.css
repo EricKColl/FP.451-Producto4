@@ -1,0 +1,119 @@
+/* El popover se coloca en la esquina inferior derecha, sin fondo ni borde propios */
+.avisos {
+  inset: auto 20px 20px auto;
+  width: min(380px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+/* Solo cuando está abierta (cerrada, el navegador la oculta) */
+.avisos:popover-open {
+  display: grid;
+  gap: 10px;
+}
+
+.aviso {
+  --tono: var(--eb-verde);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-color: color-mix(in oklch, var(--tono) 45%, transparent);
+  color: var(--eb-texto);
+  box-shadow:
+    inset 3px 0 0 var(--tono),
+    0 20px 40px -20px rgb(0 0 0 / 0.9);
+  animation: entrar-aviso 0.4s var(--eb-suave);
+}
+.aviso--error {
+  --tono: var(--eb-rojo);
+}
+/* Cambios que llegan de otro dispositivo: cian, el color de la conexión en directo */
+.aviso--info {
+  --tono: var(--eb-cian);
+}
+/* Con acción (por ejemplo «Deshacer»): el botón ocupa una fila propia */
+.aviso--accion {
+  position: relative;
+  overflow: hidden;
+  row-gap: 10px;
+}
+.aviso__accion {
+  grid-column: 2 / 4;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in oklch, var(--eb-cian) 55%, transparent);
+  border-radius: 999px;
+  background: var(--eb-cian-tenue);
+  color: var(--eb-cian);
+  font-family: var(--eb-fuente-titulos);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.aviso__accion:hover,
+.aviso__accion:focus-visible {
+  background: var(--eb-cian);
+  color: var(--eb-fondo-0);
+}
+/* Línea que se vacía mientras la acción sigue disponible */
+.aviso__tiempo {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--eb-cian);
+  transform-origin: left;
+  animation: tiempo-aviso var(--duracion, 6000ms) linear forwards;
+}
+@keyframes tiempo-aviso {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes entrar-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.aviso__icono {
+  color: var(--tono);
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+.aviso__texto {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.aviso__cerrar {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--eb-texto-3);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.aviso__cerrar:hover {
+  color: var(--eb-texto);
+}
+
+/* Móvil: los avisos ocupan el ancho de la pantalla, abajo */
+@media (max-width: 575.98px) {
+  .avisos {
+    inset: auto 16px 16px 16px;
+    width: auto;
+  }
+}

@@ -1,0 +1,10 @@
+<!-- Sin [disabled] mientras se guarda: al cerrarse la ventana, el foco vuelve a este botón -->
+<button type="button" class="boton-fantasma" aria-haspopup="dialog" (click)="abrirFormulario()">
+  <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo
+</button>
+
+<app-formulario-jugador [guardando]="guardando" (guardar)="crearJugador($event)">
+  @if (errorGuardado) {
+    <p class="campo__error" role="alert">{{ errorGuardado }}</p>
+  }
+</app-formulario-jugador>
