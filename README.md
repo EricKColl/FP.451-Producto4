@@ -41,6 +41,18 @@ Cada carpeta es un proyecto independiente con su `package.json` (`npm install` d
 - **Móvil:** `cd movil`, `npm install` y `npm start` con la app de desarrollo instalada en un Android (ver `movil/README.md`).
 - **Servidor:** `cd servidor`, `npm install`, guardar la clave de la cuenta de servicio y `npm start` (ver `servidor/README.md`).
 
+## Proyecto online (StackBlitz)
+
+El repositorio tiene tres partes y StackBlitz abre cada una desde su carpeta. Instala las dependencias y arranca la aplicación sin cuenta, en uno o dos minutos:
+
+| Parte | Versión entregada (`main`) | Integración (`develop`) |
+| --- | --- | --- |
+| Web Angular | https://stackblitz.com/github/EricKColl/FP.451-Producto4/tree/main/web | https://stackblitz.com/github/EricKColl/FP.451-Producto4/tree/develop/web |
+| App móvil (versión web de Expo) | https://stackblitz.com/github/EricKColl/FP.451-Producto4/tree/main/movil | https://stackblitz.com/github/EricKColl/FP.451-Producto4/tree/develop/movil |
+
+- Si la importación se queda en «Cloning repo from GitHub», recarga la página.
+- En StackBlitz se comprueba que las dos aplicaciones compilan y leen la plantilla de Firestore. Las notificaciones push se prueban en local: necesitan el servicio de `servidor/`, que no se publica online porque usa la clave privada de la cuenta de servicio.
+
 ## Ramas
 
 - `main`: versiones entregables (protegida; solo recibe Pull Requests desde `develop`).
