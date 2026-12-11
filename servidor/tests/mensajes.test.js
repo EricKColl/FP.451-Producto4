@@ -48,7 +48,10 @@ test('Cambio solo de la fecha de modificación: no se notifica', () => {
 });
 
 test('El nombre que se muestra es el nuevo si cambia', () => {
-  assert.equal(mensajeEdicion('1', curry, { ...curry, nombre: 'Steph' }).texto, 'Steph Curry: nombre');
+  assert.equal(
+    mensajeEdicion('1', curry, { ...curry, nombre: 'Steph' }).texto,
+    'Steph Curry: nombre',
+  );
 });
 
 test('Nombres de los campos en castellano', () => {
