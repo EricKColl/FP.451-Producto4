@@ -11,6 +11,8 @@ interface Props {
   alCerrar: () => void;
 }
 
+// Aviso que aparece arriba cuando llega una notificación con la aplicación abierta (Android no
+// la muestra en la barra en ese caso). Se cierra solo a los 8 segundos.
 export function AvisoNotificacion({ notificacion, alVerFicha, alCerrar }: Props) {
   const margen = useSafeAreaInsets();
   const jugadorId = notificacion.jugadorId;

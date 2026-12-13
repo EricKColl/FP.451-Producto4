@@ -16,12 +16,12 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AvisoNotificacion } from './src/componentes/AvisoNotificacion';
-import { iniciarNotificaciones } from './src/notificaciones/notificaciones';
-import { Notificacion } from './src/notificaciones/tipos';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AvisoNotificacion } from './src/componentes/AvisoNotificacion';
 import { BotonInicio } from './src/navegacion/BotonInicio';
+import { iniciarNotificaciones } from './src/notificaciones/notificaciones';
+import { Notificacion } from './src/notificaciones/tipos';
 import { ParametrosNavegacion } from './src/navegacion/tipos';
 import { DetalleScreen } from './src/pantallas/DetalleScreen';
 import { InicioScreen } from './src/pantallas/InicioScreen';
@@ -31,7 +31,8 @@ import { colores, fuentes } from './src/tema/tema';
 // Stack de navegación con las 3 ventanas de la aplicación
 const Stack = createNativeStackNavigator<ParametrosNavegacion>();
 
-// Permite abrir una ficha desde fuera de las pantallas, al tocar una notificación
+// Referencia a la navegación para poder abrir una ficha desde fuera de las pantallas: al tocar una
+// notificación (Producto 4)
 const navegacion = createNavigationContainerRef<ParametrosNavegacion>();
 
 // Direcciones de cada ventana cuando la app se abre en un navegador (Expo web): así funcionan
@@ -72,16 +73,19 @@ export default function App() {
     JetBrainsMono_500Medium,
   });
 
+  // Notificaciones push (Producto 4): aviso visible con la app abierta y ficha que se abre al tocar
   const [aviso, setAviso] = useState<Notificacion | null>(null);
   const fichaPendiente = useRef<string | null>(null);
 
   const abrirFicha = useCallback((jugadorId: string) => {
     if (navegacion.isReady()) navegacion.navigate('Detalle', { id: jugadorId });
+    // La app aún está arrancando (se ha abierto al tocar la notificación): se abre al estar lista
     else fichaPendiente.current = jugadorId;
   }, []);
 
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
+  // Permiso, token y escucha de las notificaciones al arrancar; se dejan de escuchar al cerrar
   useEffect(
     () =>
       iniciarNotificaciones({
