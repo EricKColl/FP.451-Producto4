@@ -53,6 +53,26 @@ El repositorio tiene tres partes y StackBlitz abre cada una desde su carpeta. In
 - Si la importación se queda en «Cloning repo from GitHub», recarga la página.
 - En StackBlitz se comprueba que las dos aplicaciones compilan y leen la plantilla de Firestore. Las notificaciones push se prueban en local: necesitan el servicio de `servidor/`, que no se publica online porque usa la clave privada de la cuenta de servicio.
 
+## Pruebas
+
+### Pruebas automáticas
+
+| Parte | Comando (dentro de la carpeta) | Qué comprueba |
+| --- | --- | --- |
+| Servidor | `npm test` | Textos de las notificaciones y eventos de la colección `jugadores` (17 pruebas) |
+| Web | `node --test tests/jacobo/notificaciones.test.cjs` | Permiso, token, aviso con la página abierta y clic en la notificación (12 pruebas) |
+| Móvil | `npm run comprobar` | TypeScript y formato |
+
+### Notificaciones de principio a fin
+
+Con la web en marcha (`npm start` en `web/`, avisos activados en Chrome) y la app de desarrollo abierta en un Android:
+
+1. **Envío de prueba:** `npm run prueba` en `servidor/` envía una notificación a todos los dispositivos registrados; `npm run prueba -- 3` la envía con el jugador 3 (Kobe Bryant), y al tocarla se abre su ficha.
+2. **Alta y modificación:** con `npm start` en `servidor/`, crea un jugador de prueba desde la web («Nuevo»), cámbiale algún dato y bórralo. Llegan «Nuevo jugador en la plantilla» y «Jugador actualizado»; el borrado no se notifica. Al terminar, la plantilla tiene que volver a sus 10 jugadores.
+3. **Cada situación:** repite el envío con la aplicación abierta (aviso dentro de la app con «Ver ficha»), en segundo plano y cerrada (notificación del sistema o de la barra de Android, que al tocarla abre la ficha).
+
+Resultados de la versión `v3.2.0`: web 10/10 con envíos reales en Chrome, servicio 13/13 con altas, ediciones y borrados reales, y Android (Samsung Galaxy S24+ y Xiaomi Redmi Note 14) con la app abierta, en segundo plano y cerrada.
+
 ## Ramas
 
 - `main`: versiones entregables (protegida; solo recibe Pull Requests desde `develop`).
