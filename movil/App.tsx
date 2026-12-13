@@ -6,9 +6,19 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
-import { DarkTheme, LinkingOptions, NavigationContainer, Theme } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  LinkingOptions,
+  NavigationContainer,
+  Theme,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AvisoNotificacion } from './src/componentes/AvisoNotificacion';
+import { iniciarNotificaciones } from './src/notificaciones/notificaciones';
+import { Notificacion } from './src/notificaciones/tipos';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BotonInicio } from './src/navegacion/BotonInicio';
@@ -20,6 +30,9 @@ import { colores, fuentes } from './src/tema/tema';
 
 // Stack de navegación con las 3 ventanas de la aplicación
 const Stack = createNativeStackNavigator<ParametrosNavegacion>();
+
+// Permite abrir una ficha desde fuera de las pantallas, al tocar una notificación
+const navegacion = createNavigationContainerRef<ParametrosNavegacion>();
 
 // Direcciones de cada ventana cuando la app se abre en un navegador (Expo web): así funcionan
 // el botón «atrás» del navegador y los enlaces directos, como /jugador/1/video
@@ -59,6 +72,27 @@ export default function App() {
     JetBrainsMono_500Medium,
   });
 
+  const [aviso, setAviso] = useState<Notificacion | null>(null);
+  const fichaPendiente = useRef<string | null>(null);
+
+  const abrirFicha = useCallback((jugadorId: string) => {
+    if (navegacion.isReady()) navegacion.navigate('Detalle', { id: jugadorId });
+    else fichaPendiente.current = jugadorId;
+  }, []);
+
+  const cerrarAviso = useCallback(() => setAviso(null), []);
+
+  useEffect(
+    () =>
+      iniciarNotificaciones({
+        alRecibir: (notificacion) => setAviso(notificacion),
+        alAbrir: (notificacion) => {
+          if (notificacion.jugadorId) abrirFicha(notificacion.jugadorId);
+        },
+      }),
+    [abrirFicha],
+  );
+
   if (!fuentesListas) {
     return (
       <View
@@ -77,6 +111,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer
+        ref={navegacion}
+        onReady={() => {
+          if (fichaPendiente.current) abrirFicha(fichaPendiente.current);
+          fichaPendiente.current = null;
+        }}
         theme={tema}
         linking={enlaces}
         documentTitle={{ formatter: tituloPestana }}
@@ -112,6 +151,16 @@ export default function App() {
           />
         </Stack.Navigator>
       </NavigationContainer>
+      {aviso ? (
+        <AvisoNotificacion
+          notificacion={aviso}
+          alVerFicha={(jugadorId) => {
+            setAviso(null);
+            abrirFicha(jugadorId);
+          }}
+          alCerrar={cerrarAviso}
+        />
+      ) : null}
     </SafeAreaProvider>
   );
 }
