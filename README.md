@@ -8,6 +8,20 @@ movil/      Aplicación móvil del Producto 3 (React Native + Expo) + notificaci
 servidor/   Servicio de Node.js (firebase-admin) que escucha Firestore y envía las notificaciones
 ```
 
+## Entrega
+
+La versión entregada es la **v4.0.0** (rama `main`). En el aula se entregan:
+
+- El **documento técnico** en PDF: decisiones aprobadas por el consultor, configuración de Firebase Cloud Messaging, explicación de cada parte con capturas, pruebas, incidencias y bibliografía.
+- El **ZIP del proyecto** con esta versión, sin `node_modules` ni la clave de la cuenta de servicio. Para arrancarlo, se descomprime y, dentro de la carpeta `FP.451-Producto4`, se siguen los pasos de «Puesta en marcha» en cada carpeta (`web/`, `movil/` y `servidor/`).
+
+| Versión | Hito | Contenido |
+| --- | --- | --- |
+| `v3.1.0` | 1 · Entorno, Firebase y servicio base | Proyecto con las tres partes, Firebase Cloud Messaging, servicio base y app de desarrollo; web y servicio de envío ya integrados |
+| `v3.2.0` | 2 · Notificaciones en la web, el móvil y el servidor | Las tres partes, revisadas e integradas |
+| `v3.3.0` | 3 · Integración y pruebas | Pruebas de principio a fin en Chrome y en dos Android |
+| `v4.0.0` | 4 · Documentación y entrega | Versión entregada |
+
 ## Cómo funciona
 
 1. Cada aplicación pide permiso para mostrar notificaciones, obtiene su **token** de Firebase Cloud Messaging y lo guarda en la colección `dispositivos` de Firestore.

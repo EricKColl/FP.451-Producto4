@@ -1,6 +1,6 @@
 {
   "name": "equipo-basket-notificaciones",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "description": "Servicio de notificaciones push de EQUIPO BASKET: escucha Cloud Firestore y envía con Firebase Cloud Messaging (Producto 4)",
   "private": true,
   "type": "module",
